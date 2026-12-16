@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Avatar Studio</title>
+<style>
+:root{--bg:#0d1020;--panel:#171b31;--panel2:#1f2442;--text:#f4f6ff;--muted:#aab2d5;--accent:#00d9c0;--accent2:#ffcf3f;--danger:#ff5d73;--ok:#3ddc97;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid #333a63;border-radius:12px;padding:.55rem .7rem}
+button{cursor:pointer;background:linear-gradient(135deg,#27306b,#1b2148)}button:hover{border-color:var(--accent)}
+button.primary{background:linear-gradient(135deg,var(--accent),#0099ff);color:#04222b;font-weight:800;border:0}
+button.danger{background:linear-gradient(135deg,var(--danger),#b3122f);border:0;font-weight:800}
+label{font-size:.82rem;color:var(--muted);display:grid;gap:.3rem}h1{font-size:1.35rem;margin:0}h2{font-size:1rem;margin:.2rem 0 .7rem}
+.grid{display:grid;grid-template-columns:400px 1fr 380px;gap:14px;padding:14px;max-width:1900px;margin:auto}
+.panel{background:var(--panel);border:1px solid #262d55;border-radius:var(--radius);padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.col{display:grid;gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:.82rem;color:var(--muted)}.pill{border:1px solid #333a63;border-radius:999px;padding:.2rem .6rem;font-size:.8rem}
+.stage{position:relative;aspect-ratio:9/16;max-height:82vh;margin:auto;width:min(100%,calc(82vh*9/16));border-radius:24px;overflow:hidden;border:1px solid #333a63}
+.scene-studio{background:radial-gradient(circle at 50% 20%,#3b2d7a,#141936 65%)}.scene-neon{background:linear-gradient(160deg,#120024,#003b4f 55%,#3d0052)}
+.scene-sunset{background:linear-gradient(#ff9a5a,#ff5d8f 55%,#4a2a7a)}.scene-classroom{background:linear-gradient(#bfe3ff,#eaf7ff 60%,#ffe9b8)}
+.scene-space{background:radial-gradient(circle at 70% 20%,#28418f,#050816 70%)}.scene-forest{background:linear-gradient(#b8f1cc,#2e7d5b 70%,#17452f)}
+.scene-minimal{background:#eef1ff}.scene-green{background:#00b140}.scene-transparent{background:transparent}
+.avatar-wrap{position:absolute;inset:8% 6% 18%;display:grid;place-items:center}
+.avatar{width:min(88%,520px);filter:drop-shadow(0 24px 24px rgba(0,0,0,.35));transform-origin:50% 85%}
+.style-3d .avatar{transform:perspective(700px) rotateY(-7deg) rotateX(2deg)}
+.caption{position:absolute;left:5%;right:5%;bottom:5%;background:rgba(5,8,20,.82);border-radius:18px;padding:14px 16px;font-size:clamp(1.05rem,2.4vw,1.7rem);font-weight:750;text-align:center;line-height:1.25}
+.badge{position:absolute;top:14px;left:14px;background:rgba(5,8,20,.75);padding:.35rem .7rem;border-radius:999px;font-weight:800}
+.goal{position:absolute;top:14px;right:14px;background:rgba(5,8,20,.75);padding:.45rem .7rem;border-radius:14px;text-align:right}
+.goalbar{height:8px;background:#333a63;border-radius:99px;overflow:hidden;margin-top:5px;width:150px}.goalbar i{display:block;height:100%;background:var(--accent2)}
+.alert{position:absolute;top:12%;left:8%;right:8%;text-align:center;font-size:clamp(1.2rem,3vw,2rem);font-weight:900;text-shadow:0 3px 18px #000}
+.chat-item,.step{border:1px solid #2b3363;border-radius:14px;padding:10px;margin-bottom:8px;background:var(--panel2)}
+.hold{border-color:var(--accent2)}.reject{opacity:.55;border-color:var(--danger)}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-22px) rotate(5deg)}50%{transform:translateY(0) rotate(-5deg)}75%{transform:translateY(-22px) rotate(5deg)}}
+@keyframes bow{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg) translateY(14px)}}
+.action-wave .avatar,.action-celebrate .avatar{animation:bounce .7s ease-in-out infinite}
+.action-dance .avatar{animation:dance .55s ease-in-out infinite}
+.action-think .avatar,.action-idle .avatar{animation:sway 3.2s ease-in-out infinite}
+.action-bow .avatar{animation:bow 1.4s ease-in-out infinite}
+.action-sleep .avatar{animation:sway 5s ease-in-out infinite;opacity:.92}
+body.overlay{background:transparent}body.overlay .grid{display:block;padding:0}body.overlay .panel:not(.stage-panel){display:none}
+body.overlay .stage{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border:0;border-radius:0}
+@media(max-width:1200px){.grid{grid-template-columns:1fr}.stage{max-height:70vh}}
+@media(prefers-reduced-motion:reduce){.avatar{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="grid">
+  <section class="panel col" aria-label="Character designer">
+    <div><h1>🎭 Live Avatar Studio</h1><p class="small">Design a character, write what it does, let it talk — free, local, OBS-ready.</p></div>
+    <div class="two">
+      <label>Name<input id="name"></label><label>Role<input id="role"></label>
+    </div>
+    <label>Personality<input id="personality"></label>
+    <div class="two"><label>Catchphrase<input id="catchphrase"></label><label>Language<input id="language" placeholder="en-US / fr-FR"></label></div>
+    <label>Topics<input id="topics"></label>
+    <label>Boundaries<input id="boundaries"></label>
+    <div class="two">
+      <label>Style<select id="style"><option value="2d">2D flat</option><option value="2.5d">2.5D layered</option><option value="3d">Pseudo-3D</option></select></label>
+      <label>Hair<select id="hair_style"><option>spiky</option><option>bob</option><option>bun</option><option>mohawk</option><option>long</option><option>cap</option></select></label>
+      <label>Ears<select id="ears"><option>cat</option><option>bunny</option><option>round</option><option>none</option></select></label>
+      <label>Accessory<select id="accessory"><option>star</option><option>glasses</option><option>headphones</option><option>flower</option><option>crown</option><option>none</option></select></label>
+    </div>
+    <div class="two">
+      <label>Skin<input type="color" id="skin"></label><label>Hair colour<input type="color" id="hair"></label>
+      <label>Outfit<input type="color" id="outfit"></label><label>Accent<input type="color" id="accent"></label>
+    </div>
+    <div class="two">
+      <label>Voice pitch <span id="pitchVal"></span><input type="range" id="voice_pitch" min="0.5" max="1.8" step="0.05"></label>
+      <label>Voice speed <span id="rateVal"></span><input type="range" id="voice_rate" min="0.6" max="1.6" step="0.05"></label>
+    </div>
+    <label>Browser voice<select id="voiceSelect"><option value="">Auto (best match)</option></select></label>
+    <label>Your own PNG/WebP avatar (stays in this browser)<input type="file" id="avatarFile" accept="image/png,image/webp,image/jpeg"></label>
+    <div class="row">
+      <button class="primary" id="saveCharacter">Save character</button>
+      <button id="exportCharacter">Export JSON</button>
+      <label class="pill">Import <input type="file" id="importCharacter" accept="application/json" hidden></label>
+      <button id="clearImage">Use drawn avatar</button>
+    </div>
+    <hr>
+    <h2>✍️ Direct the show</h2>
+    <label>What should the character do and say?
+      <textarea id="prompt" rows="4">Welcome everyone; explain today's topic simply; ask the chat a question; dance a little; thank everyone</textarea></label>
+    <div class="row"><button class="primary" id="planBtn">Build timeline</button>
+      <button id="playBtn">▶ Play timeline</button><button id="stopBtn">■ Stop</button></div>
+    <div id="steps"></div>
+    <label>Say one line now<textarea id="sayLine" rows="2">Hello everyone, let's make it simple!</textarea></label>
+    <div class="row"><button class="primary" id="sayBtn">Speak</button>
+      <button id="micBtn">🎙 Talk to character</button><span class="small" id="micStatus"></span></div>
+  </section>
+
+  <section class="panel stage-panel" aria-label="Stage">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <strong>Stage preview</strong>
+      <span class="row">
+        <select id="scene"><option>studio</option><option>neon</option><option>sunset</option><option>classroom</option><option>space</option><option>forest</option><option>minimal</option><option>green</option><option>transparent</option></select>
+        <a href="/overlay" target="_blank"><button>OBS overlay</button></a>
+        <a href="/overlay?bg=green" target="_blank"><button>Green screen</button></a>
+      </span>
+    </div>
+    <div class="stage scene-studio action-idle style-2-5d" id="stage">
+      <div class="badge" id="badge">AI character</div>
+      <div class="goal"><span id="goalText">Community goal 0/100</span><div class="goalbar"><i id="goalFill" style="width:0%"></i></div></div>
+      <div class="alert" id="alert"></div>
+      <div class="avatar-wrap" id="avatarWrap"></div>
+      <div class="caption" id="caption">Welcome to the live!</div>
+    </div>
+    <div class="row" style="margin-top:10px" id="actionButtons"></div>
+    <div class="two" style="margin-top:10px">
+      <label>Goal label<input id="goal_label"></label>
+      <div class="two"><label>Current<input type="number" id="goal_current"></label><label>Target<input type="number" id="goal_target"></label></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="goalBtn">Update goal</button>
+      <label class="pill"><input type="checkbox" id="ai_disclosure" checked> AI disclosure</label>
+      <label class="pill"><input type="checkbox" id="overlayAudio"> Overlay speaks (OBS audio)</label>
+      <button class="danger" id="emergencyBtn">🚨 Emergency mute + hide</button>
+      <button id="resumeBtn">Resume</button>
+    </div>
+    <p class="small">OBS: add a Browser Source with <code>/overlay</code> (transparent) at 1080×1920. TikTok: use TikTok LIVE Studio or OBS Virtual Camera, or a stream key only if TikTok gives your account one. Never share a stream key.</p>
+  </section>
+
+  <section class="panel col" aria-label="Chat and safety">
+    <h2>💬 Live chat (simulator / import / webhook)</h2>
+    <div class="two"><label>Viewer<input id="chatUser" value="viewer1"></label>
+      <label>Brain<select id="provider"><option value="local">Local brain (offline)</option><option value="ollama">Ollama (local AI)</option><option value="openai-compatible">OpenAI-compatible API</option></select></label></div>
+    <label>Message<textarea id="chatText" rows="2">Hello! What are we learning today?</textarea></label>
+    <div class="two"><label>AI endpoint<input id="endpoint" placeholder="http://127.0.0.1:11434"></label>
+      <label>Model<input id="model" placeholder="llama3.1"></label></div>
+    <div class="row">
+      <label class="pill"><input type="checkbox" id="approval_mode" checked> Human approves replies</label>
+      <label class="pill"><input type="checkbox" id="auto_reply"> Auto-reply if safe</label>
+    </div>
+    <div class="row"><button class="primary" id="chatBtn">Send to moderation</button>
+      <label class="pill">Import chat file <input type="file" id="chatFile" accept=".txt,.json,.jsonl,.csv" hidden></label></div>
+    <div id="chatQueue"></div>
+    <hr>
+    <h2>🛡️ Moderation</h2>
+    <label>Banned words (comma separated)<input id="banned" placeholder="word1, word2"></label>
+    <div class="two"><label>Slow mode seconds<input type="number" id="slow" value="2" min="0" max="60"></label>
+      <label class="pill"><input type="checkbox" id="raid"> Raid shield</label></div>
+    <button id="modBtn">Save moderation</button>
+    <p class="small">Links, personal data, spam offers, prompt injection, floods and repeats are held or rejected before the character can answer.</p>
+    <hr>
+    <h2>🎉 Manual alerts</h2>
+    <div class="two"><label>Kind<select id="alertKind"><option>follow</option><option>like</option><option>gift</option><option>share</option><option>milestone</option></select></label>
+      <label>Viewer<input id="alertUser" value="viewer1"></label></div>
+    <button id="alertBtn">Show alert</button>
+    <p class="small">Manual/simulated alerts only — this tool does not scrape TikTok or fake platform events.</p>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const isOverlay=params.has('overlay')||location.pathname==='/overlay';
+if(isOverlay)document.body.classList.add('overlay');
+let character={},show={},steps=[],playing=false,mouthTimer=null,blinkTimer=null;
+const ACTIONS=['idle','wave','dance','think','celebrate','point','bow','sleep','surprise','heart'];
+const EXPRESSIONS=['happy','calm','excited','thinking','surprised','sleepy','proud','kind'];
+
+async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function avatarSVG(c,expression='happy',mouth=0.15){
+  const eyes={happy:'M150 205 q18 -16 36 0 M254 205 q18 -16 36 0',excited:'M150 200 q18 -22 36 0 M254 200 q18 -22 36 0',
+    thinking:'M152 208 h32 M256 208 h32',surprised:'M168 198 m-13 0 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 M272 198 m-13 0 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0',
+    sleepy:'M150 210 q18 12 36 0 M254 210 q18 12 36 0',proud:'M150 202 q18 -10 36 0 M254 202 q18 -10 36 0',
+    kind:'M150 206 q18 -14 36 0 M254 206 q18 -14 36 0',calm:'M152 206 h32 M256 206 h32'}[expression]||'';
+  const ears=c.ears==='cat'?`<path d="M130 128 L105 45 L190 92 Z M310 128 L335 45 L250 92 Z" fill="${c.hair}"/><path d="M132 112 L120 70 L165 94 Z M308 112 L320 70 L275 94 Z" fill="${c.accent}"/>`
+    :c.ears==='bunny'?`<ellipse cx="150" cy="62" rx="28" ry="72" fill="${c.hair}"/><ellipse cx="290" cy="62" rx="28" ry="72" fill="${c.hair}"/><ellipse cx="150" cy="68" rx="13" ry="48" fill="${c.accent}"/><ellipse cx="290" cy="68" rx="13" ry="48" fill="${c.accent}"/>`
+    :c.ears==='round'?`<circle cx="112" cy="112" r="38" fill="${c.hair}"/><circle cx="328" cy="112" r="38" fill="${c.hair}"/>`:'';
+  const hair={spiky:`<path d="M105 190 Q95 80 175 62 L160 30 L215 58 L235 22 L262 60 L318 38 L305 78 Q345 105 335 190 Q300 118 220 112 Q140 118 105 190Z" fill="${c.hair}"/>`,
+    bob:`<path d="M92 300 Q70 70 220 62 Q370 70 348 300 L300 300 Q322 150 220 132 Q118 150 140 300Z" fill="${c.hair}"/>`,
+    bun:`<circle cx="220" cy="52" r="42" fill="${c.hair}"/><path d="M105 190 Q110 78 220 76 Q330 78 335 190 Q292 118 220 114 Q148 118 105 190Z" fill="${c.hair}"/>`,
+    mohawk:`<path d="M190 150 Q185 20 225 8 Q268 25 252 150 Q220 118 190 150Z" fill="${c.hair}"/>`,
+    long:`<path d="M82 430 Q58 70 220 58 Q382 70 358 430 L292 430 Q322 170 220 128 Q118 170 148 430Z" fill="${c.hair}"/>`,
+    cap:`<path d="M105 150 Q130 62 220 62 Q315 62 338 150 L385 168 Q220 128 58 168Z" fill="${c.accent}"/>`}[c.hair_style]||'';
+  const accessory=c.accessory==='star'?`<path d="M322 92 l10 24 26 3 -19 18 5 26 -22 -13 -22 13 5 -26 -19 -18 26 -3Z" fill="${c.accent}" stroke="#fff" stroke-width="3"/>`
+    :c.accessory==='glasses'?`<g fill="none" stroke="#222" stroke-width="7"><circle cx="168" cy="205" r="42"/><circle cx="272" cy="205" r="42"/><path d="M210 205 h20"/></g>`
+    :c.accessory==='headphones'?`<path d="M105 230 Q105 92 220 88 Q335 92 335 230" fill="none" stroke="${c.accent}" stroke-width="20"/><rect x="82" y="215" width="48" height="82" rx="20" fill="${c.accent}"/><rect x="310" y="215" width="48" height="82" rx="20" fill="${c.accent}"/>`
+    :c.accessory==='flower'?`<g fill="${c.accent}"><circle cx="318" cy="105" r="17"/><circle cx="342" cy="122" r="17"/><circle cx="330" cy="148" r="17"/><circle cx="302" cy="140" r="17"/><circle cx="300" cy="112" r="17"/></g><circle cx="321" cy="126" r="13" fill="#fff"/>`
+    :c.accessory==='crown'?`<path d="M155 78 L180 28 L220 70 L260 28 L288 78 L278 112 L165 112Z" fill="${c.accent}" stroke="#fff" stroke-width="3"/>`:'';
+  const mouthH=8+mouth*42, mouthW=34+mouth*34;
+  return `<svg class="avatar" viewBox="0 0 440 560" role="img" aria-label="${esc(c.name)} avatar">
+    <defs><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.outfit}"/><stop offset="1" stop-color="${c.hair}"/></linearGradient>
+    <radialGradient id="face" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff" stop-opacity=".45"/><stop offset=".45" stop-color="${c.skin}"/><stop offset="1" stop-color="${c.skin}"/></radialGradient></defs>
+    ${ears}
+    <path d="M128 560 Q138 405 220 392 Q302 405 312 560Z" fill="url(#body)"/>
+    <path d="M150 430 Q70 470 58 540 M290 430 Q370 470 382 540" stroke="${c.outfit}" stroke-width="42" fill="none" stroke-linecap="round"/>
+    <circle cx="220" cy="238" r="132" fill="url(#face)"/>
+    ${hair}${accessory}
+    <path d="${eyes}" stroke="#26304d" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="132" cy="258" rx="24" ry="13" fill="#ff9db0" opacity=".65"/><ellipse cx="308" cy="258" rx="24" ry="13" fill="#ff9db0" opacity=".65"/>
+    <ellipse id="mouth" cx="220" cy="292" rx="${mouthW}" ry="${mouthH}" fill="#7a2436"/>
+    <path d="M198 306 Q220 ${314+mouth*18} 242 306" stroke="#ff8fa3" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M178 405 L220 452 L262 405 L262 560 L178 560Z" fill="#ffffff" opacity=".88"/>
+    <circle cx="220" cy="478" r="17" fill="${c.accent}"/>
+  </svg>`;
+}
+
+function renderAvatar(mouth=0.15){
+  const img=localStorage.getItem('liveAvatarImage');
+  $('avatarWrap').innerHTML=img?`<img class="avatar" src="${img}" alt="Custom avatar">`:avatarSVG(character,show.expression,mouth);
+}
+function renderShow(){
+  const stage=$('stage');
+  stage.className=`stage scene-${params.get('bg')==='green'?'green':show.scene} action-${show.action} style-${String(character.style||'2.5d').replace('.','-')}`;
+  stage.style.visibility=show.hidden?'hidden':'visible';
+  $('caption').textContent=show.caption||'';
+  $('badge').textContent=show.ai_disclosure?`AI character · ${character.name||''}`:(character.name||'');
+  $('goalText').textContent=`${show.goal_label} ${show.goal_current}/${show.goal_target}`;
+  $('goalFill').style.width=`${show.goal_target?Math.min(100,show.goal_current/show.goal_target*100):0}%`;
+  $('alert').textContent=show.alert||'';
+  if(!isOverlay){$('scene').value=show.scene;$('goal_label').value=show.goal_label;$('goal_current').value=show.goal_current;$('goal_target').value=show.goal_target;
+    $('ai_disclosure').checked=!!show.ai_disclosure;$('approval_mode').checked=!!show.approval_mode;$('auto_reply').checked=!!show.auto_reply;}
+  renderAvatar(show.speaking?0.55:0.15);
+}
+function fillCharacter(){
+  for(const id of ['name','role','personality','catchphrase','language','topics','boundaries','style','hair_style','ears','accessory','skin','hair','outfit','accent','voice_pitch','voice_rate'])
+    if($(id))$(id).value=character[id];
+  $('pitchVal').textContent=character.voice_pitch;$('rateVal').textContent=character.voice_rate;
+}
+function readCharacter(){
+  const c={};for(const id of ['name','role','personality','catchphrase','language','topics','boundaries','style','hair_style','ears','accessory','skin','hair','outfit','accent'])c[id]=$(id).value;
+  c.voice_pitch=parseFloat($('voice_pitch').value);c.voice_rate=parseFloat($('voice_rate').value);return c;
+}
+function loadVoices(){
+  const voices=speechSynthesis.getVoices();const sel=$('voiceSelect');const current=sel.value;
+  sel.innerHTML='<option value="">Auto (best match)</option>'+voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  sel.value=current;
+}
+function pickVoice(){
+  const voices=speechSynthesis.getVoices();const chosen=$('voiceSelect')?.value;
+  if(chosen!==''&&voices[chosen])return voices[chosen];
+  const lang=(character.language||'en-US').toLowerCase();
+  return voices.find(v=>v.lang.toLowerCase()===lang)||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))||voices[0];
+}
+function animateMouth(text){
+  clearInterval(mouthTimer);let i=0;const vowels='aeiouyàâéèêëîïôöùûü';
+  mouthTimer=setInterval(()=>{const ch=(text[i++]||' ').toLowerCase();renderAvatar(vowels.includes(ch)?0.95:ch===' '?0.08:0.45);
+    if(i>=text.length){clearInterval(mouthTimer);renderAvatar(0.15)}},85);
+}
+function speak(text){
+  animateMouth(text);
+  const shouldSpeak=isOverlay?params.get('audio')==='1':true;
+  if(!shouldSpeak||show.muted)return Promise.resolve();
+  return new Promise(resolve=>{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.voice=pickVoice();u.lang=character.language||'en-US';
+    u.pitch=character.voice_pitch||1;u.rate=character.voice_rate||1;
+    u.onend=u.onerror=()=>{renderAvatar(0.15);resolve()};
+    speechSynthesis.speak(u);setTimeout(resolve,Math.max(2500,text.length*110));
+  });
+}
+async function say(line,action='point',expression='happy'){
+  const result=await api('/api/say',{line,action,expression});
+  await speak(line);await api('/api/show',{speaking:false});return result;
+}
+function renderSteps(){
+  $('steps').innerHTML=steps.map((s,i)=>`<div class="step"><strong>${i+1}. ${esc(s.action)}</strong> · ${esc(s.expression)} · ${s.seconds}s<br>${esc(s.line)}</div>`).join('');
+}
+function renderChat(items){
+  $('chatQueue').innerHTML=items.slice().reverse().map(item=>`<div class="chat-item ${item.status==='hold'?'hold':item.status==='rejected'||item.status==='reject'?'reject':''}">
+    <strong>${esc(item.user)}</strong> <span class="pill">${esc(item.status)}</span> <span class="small">${esc((item.reasons||[]).join(', '))}</span>
+    <div>${esc(item.text)}</div>
+    ${item.status==='hold'||item.status==='approve'?`<div class="row"><button onclick="decide(${item.id},'approve')">Approve + reply</button><button onclick="decide(${item.id},'reject')">Reject</button></div>`:''}
+  </div>`).join('');
+}
+window.decide=async(id,decision)=>{
+  const result=await api('/api/chat/decision',{id,decision,provider:$('provider').value,endpoint:$('endpoint').value,model:$('model').value});
+  if(result.reply)await speak(result.reply.line);
+  refresh();
+};
+async function refresh(){const s=await api('/api/state');character=s.character;show=s.show;if(!isOverlay){fillCharacter();renderChat(s.queue)}renderShow()}
+async function pushShow(patch){const r=await api('/api/show',patch);show=r.show;renderShow()}
+
+if(!isOverlay){
+  $('actionButtons').innerHTML=ACTIONS.map(a=>`<button data-action="${a}">${a}</button>`).join('');
+  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>pushShow({action:b.dataset.action,expression:b.dataset.action==='dance'?'excited':b.dataset.action==='think'?'thinking':'happy'}));
+  for(const id of ['name','role','personality','catchphrase','language','topics','boundaries','style','hair_style','ears','accessory','skin','hair','outfit','accent','voice_pitch','voice_rate'])
+    $(id).addEventListener('input',()=>{character={...character,...readCharacter()};fillCharacter();renderShow()});
+  $('saveCharacter').onclick=async()=>{character=(await api('/api/character',readCharacter())).character;localStorage.setItem('liveAvatarCharacter',JSON.stringify(character));renderShow()};
+  $('exportCharacter').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(character,null,2)],{type:'application/json'}));a.download='live-avatar-character.json';a.click()};
+  $('importCharacter').onchange=async e=>{character=JSON.parse(await e.target.files[0].text());character=(await api('/api/character',character)).character;fillCharacter();renderShow()};
+  $('avatarFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2_000_000)return alert('Image too large (2 MB max for browser storage)');
+    const r=new FileReader();r.onload=()=>{localStorage.setItem('liveAvatarImage',r.result);renderAvatar()};r.readAsDataURL(f)};
+  $('clearImage').onclick=()=>{localStorage.removeItem('liveAvatarImage');renderAvatar()};
+  $('planBtn').onclick=async()=>{steps=(await api('/api/plan',{prompt:$('prompt').value})).steps;renderSteps()};
+  $('playBtn').onclick=async()=>{if(!steps.length)await $('planBtn').onclick();playing=true;
+    for(const step of steps){if(!playing)break;await say(step.line,step.action,step.expression);await new Promise(r=>setTimeout(r,350))}playing=false};
+  $('stopBtn').onclick=()=>{playing=false;speechSynthesis.cancel()};
+  $('sayBtn').onclick=()=>say($('sayLine').value,'point','happy');
+  $('micBtn').onclick=()=>{
+    const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!Rec){$('micStatus').textContent='Speech recognition not supported in this browser.';return}
+    const rec=new Rec();rec.lang=character.language||'en-US';rec.interimResults=false;
+    $('micStatus').textContent='Listening…';rec.onresult=async e=>{const text=e.results[0][0].transcript;$('micStatus').textContent=text;
+      $('chatUser').value='host';$('chatText').value=text;await $('chatBtn').onclick()};
+    rec.onerror=()=>$('micStatus').textContent='Microphone error / permission denied.';
+    rec.start();
+  };
+  $('scene').onchange=()=>pushShow({scene:$('scene').value});
+  $('goalBtn').onclick=()=>pushShow({goal_label:$('goal_label').value,goal_current:+$('goal_current').value,goal_target:+$('goal_target').value});
+  $('ai_disclosure').onchange=()=>pushShow({ai_disclosure:$('ai_disclosure').checked});
+  $('approval_mode').onchange=()=>pushShow({approval_mode:$('approval_mode').checked});
+  $('auto_reply').onchange=()=>pushShow({auto_reply:$('auto_reply').checked});
+  $('emergencyBtn').onclick=async()=>{speechSynthesis.cancel();await api('/api/emergency',{});refresh()};
+  $('resumeBtn').onclick=()=>pushShow({muted:false,hidden:false,caption:'We are back!'});
+  $('chatBtn').onclick=async()=>{
+    await pushShow({approval_mode:$('approval_mode').checked,auto_reply:$('auto_reply').checked});
+    const r=await api('/api/chat',{user:$('chatUser').value,text:$('chatText').value,provider:$('provider').value,endpoint:$('endpoint').value,model:$('model').value});
+    if(r.reply)await speak(r.reply.line);refresh();
+  };
+  $('chatFile').onchange=async e=>{
+    const text=await e.target.files[0].text();let items=[];
+    try{const parsed=JSON.parse(text);items=Array.isArray(parsed)?parsed:[parsed]}
+    catch{items=text.split(/\n+/).filter(Boolean).map(line=>{const m=line.match(/^([^:]{1,40}):\s*(.+)$/);return m?{user:m[1],text:m[2]}:{user:'viewer',text:line}})}
+    for(const item of items.slice(0,100))await api('/api/chat',{user:item.user||'viewer',text:item.text||item.message||'',source:'import'});
+    refresh();
+  };
+  $('modBtn').onclick=()=>api('/api/moderation',{banned_words:$('banned').value.split(',').map(s=>s.trim()).filter(Boolean),slow_seconds:+$('slow').value,raid_shield:$('raid').checked});
+  $('alertBtn').onclick=async()=>{await api('/api/alert',{kind:$('alertKind').value,user:$('alertUser').value});refresh()};
+  loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
+}
+const events=new EventSource('/api/events');
+events.addEventListener('show',e=>{show=JSON.parse(e.data);renderShow()});
+events.addEventListener('character',e=>{character=JSON.parse(e.data);if(!isOverlay)fillCharacter();renderShow()});
+events.addEventListener('say',e=>{const item=JSON.parse(e.data);if(isOverlay)speak(item.line);else animateMouth(item.line)});
+events.addEventListener('chat',()=>{if(!isOverlay)refresh()});
+events.addEventListener('alert',()=>refresh());
+events.addEventListener('emergency',()=>{speechSynthesis.cancel();refresh()});
+refresh();
+</script>
+</body>
+</html>
