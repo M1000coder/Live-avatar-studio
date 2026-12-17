@@ -7,6 +7,12 @@ no voice cloning, no copyrighted assets.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+![Live Avatar Studio — original avatar, moderated chat and show timeline](assets/hero.svg)
+
+**Problem:** Going live with a character usually needs cloud tools, cloning or unsafe chat.
+**Result:** An original local avatar with a show timeline, moderated chat and OBS overlay.
+**Try it:** `python3 -m liveavatar.server` then open http://127.0.0.1:8765/
+
 ## What it does
 
 - **Character modeller** — name, role, personality, catchphrase, topics,

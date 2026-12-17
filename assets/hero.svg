@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Segoe UI,Arial,sans-serif">
+<rect width="1600" height="900" fill="#0d1126"/>
+<text x="72" y="130" font-size="84" font-weight="700" fill="#ffffff">Live Avatar Studio</text>
+<text x="72" y="185" font-size="36" fill="#bec8eb">Original character. Moderated chat. OBS-ready overlay.</text>
+<rect x="72" y="240" width="1456" height="560" rx="22" fill="#111422" stroke="#465082" stroke-width="2"/>
+<path d="M72 262 a22 22 0 0 1 22-22 h1412 a22 22 0 0 1 22 22 v30 h-1456 z" fill="#1a1e32"/>
+<circle cx="105" cy="266" r="9" fill="#ff5f56"/><circle cx="139" cy="266" r="9" fill="#ffbd2e"/><circle cx="173" cy="266" r="9" fill="#27c93f"/>
+<text x="215" y="275" font-size="21" fill="#aab4d7" font-family="Consolas,monospace">no cloning - no copyrighted assets</text>
+
+<rect x="325" y="575" width="210" height="150" rx="55" fill="#5a78ff"/>
+<rect x="385" y="620" width="90" height="60" rx="20" fill="#ffd25a"/>
+<line x1="525" y1="610" x2="615" y2="430" stroke="#ffcdab" stroke-width="34" stroke-linecap="round"/>
+<circle cx="615" cy="430" r="26" fill="#ffcdab"/>
+<line x1="335" y1="610" x2="265" y2="685" stroke="#ffcdab" stroke-width="34" stroke-linecap="round"/>
+<polygon points="335,400 300,305 395,365" fill="#ffaa5a"/>
+<polygon points="525,400 560,305 465,365" fill="#ffaa5a"/>
+<circle cx="430" cy="470" r="118" fill="#ffdcb9" stroke="#ffb478" stroke-width="3"/>
+<polygon points="359,370 385,305 411,370" fill="#465ac8"/><polygon points="404,370 430,305 456,370" fill="#465ac8"/><polygon points="449,370 475,305 501,370" fill="#465ac8"/>
+<ellipse cx="388" cy="460" rx="13" ry="18" fill="#141830"/><ellipse cx="472" cy="460" rx="13" ry="18" fill="#141830"/>
+<circle cx="393" cy="454" r="5" fill="#fff"/><circle cx="477" cy="454" r="5" fill="#fff"/>
+<circle cx="358" cy="498" r="17" fill="#ffa5a5"/><circle cx="502" cy="498" r="17" fill="#ffa5a5"/>
+<path d="M396 505 a34 24 0 0 0 68 0 z" fill="#a03c46"/>
+<rect x="720" y="340" width="560" height="120" rx="28" fill="#f5f7ff"/>
+<polygon points="735,440 700,500 800,452" fill="#f5f7ff"/>
+<text x="760" y="398" font-size="34" font-weight="700" fill="#141830">Hello chat! Ready?</text>
+<text x="760" y="440" font-size="24" fill="#6e789f">moderated before reply</text>
+<rect x="1050" y="320" width="230" height="52" rx="26" fill="#34c77b"/>
+<text x="1165" y="355" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">&#10003; MODERATION</text>
+<line x1="730" y1="655" x2="1420" y2="655" stroke="#505f96" stroke-width="5"/>
+<rect x="720" y="600" width="150" height="58" rx="16" fill="#1e2442" stroke="#96aaff" stroke-width="3"/><text x="795" y="638" font-size="24" font-weight="700" fill="#96aaff" text-anchor="middle">Welcome</text><circle cx="795" cy="655" r="11" fill="#96aaff"/><rect x="898" y="600" width="150" height="58" rx="16" fill="#50dcbe" stroke="#50dcbe" stroke-width="3"/><text x="973" y="638" font-size="24" font-weight="700" fill="#141830" text-anchor="middle">Explain</text><circle cx="973" cy="655" r="11" fill="#50dcbe"/><rect x="1076" y="600" width="150" height="58" rx="16" fill="#1e2442" stroke="#ffc850" stroke-width="3"/><text x="1151" y="638" font-size="24" font-weight="700" fill="#ffc850" text-anchor="middle">Dance</text><circle cx="1151" cy="655" r="11" fill="#ffc850"/><rect x="1254" y="600" width="150" height="58" rx="16" fill="#1e2442" stroke="#ff96be" stroke-width="3"/><text x="1329" y="638" font-size="24" font-weight="700" fill="#ff96be" text-anchor="middle">Thanks</text><circle cx="1329" cy="655" r="11" fill="#ff96be"/>
+<text x="720" y="725" font-size="25" fill="#aab4d7">show timeline &#8594; OBS overlay 1080&#215;1920</text>
+<g font-size="20" font-weight="700" fill="#141830">
+<rect x="72" y="828" width="98" height="42" rx="21" fill="#8cf0be"/><text x="121" y="856" text-anchor="middle">FREE</text>
+<rect x="185" y="828" width="85" height="42" rx="21" fill="#8cf0be"/><text x="227" y="856" text-anchor="middle">MIT</text>
+<rect x="285" y="828" width="260" height="42" rx="21" fill="#8cf0be"/><text x="415" y="856" text-anchor="middle">OBS / TIKTOK LIVE</text>
+<rect x="560" y="828" width="210" height="42" rx="21" fill="#8cf0be"/><text x="665" y="856" text-anchor="middle">MODERATION ON</text>
+</g></svg>
